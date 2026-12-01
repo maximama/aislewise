@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aislewise — Grocery list v2.12</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aislewise — Grocery list v2.13</title><style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#303b42;background:#f3f5f6}
 *{box-sizing:border-box}body{margin:0}header{background:#00a1df;color:#fff;padding:19px max(20px,calc((100vw - 900px)/2));border-bottom:5px solid #0089c5}
 header h1{font-size:34px;letter-spacing:-1.5px;margin:0;font-weight:800}header small{font-size:13px;opacity:.98}
@@ -93,7 +93,7 @@ const words={
 // Product-specific observed locations; newest conflicting results take precedence but remain flagged.
 const observed=[
 ['breakfast cereal','2'],['instant oatmeal','2'],['ground coffee','2'],['tea bags','2'],['pancake syrup','2'],
-['chicken broth','3'],['salad dressing','4'],['all purpose flour','5'],['all-purpose flour','5'],['ketchup','5'],['olive oil','5'],['spaghetti pasta','5'],
+['chicken broth','8'],['salad dressing','4'],['all purpose flour','5'],['all-purpose flour','5'],['ketchup','5'],['olive oil','5'],['spaghetti pasta','5'],
 ['carbone marinara','6'],['carbon marinara','6'],['white rice','6'],['dog food','7'],
 ['dish soap','9'],['laundry detergent','9'],['paper towels','9'],['toilet paper','9'],['aluminum foil','9'],
 ['oreo','10'],['oreo cookies','10'],['bottled water','10'],['frozen chicken nuggets','10'],['frozen pizza','10'],
@@ -113,12 +113,12 @@ const concepts=[
 ['beef',['beef','ground beef','minced beef'],'Meat & Seafood','Meat'],
 ['yellow onion',['yellow onion','yellow onions'],'Produce','Produce'],
 ['shredded cheese',['shreddy chz','shreddy cheese','shredded chz','shredded cheese'],'Dairy & Eggs','16'],
-['chicken broth',['chicken broth','chicken stock'],'Canned & Jarred','3'],
+['chicken broth',['chicken broth','chicken stock','cans chicken broth','can chicken broth'],'Canned & Jarred',null],
 ['sour cream',['sour cream'],'Dairy & Eggs',null],
 ['milk',['milk','whole milk'],'Dairy & Eggs','19'],
 ['mandarins',['mandarins','mandarin','mandarin oranges','clementines'],'Produce','Produce'],
 ['cottage cheese',['cottage cheese'],'Dairy & Eggs','19'],
-['tortilla chips',['tortilla chips','corn tortilla chips'],'Snacks','12'],
+['tortilla chips',['tortilla chips','corn tortilla chips'],'Snacks',null],
 ['tomatoes',['tomatoes','tomato','roma tomatoes','roma tomato'],'Produce','Produce'],
 ['black beans',['black beans','canned black beans'],'Canned & Jarred',null],
 ['eggs',['eggs','egg'],'Dairy & Eggs','Rear Left'],
@@ -130,13 +130,20 @@ const concepts=[
 ['kimchi',['kimchi'],'Produce',null],
 ['tzatziki',['tzatziki','tzatziki dip'],'Deli',null],
 ['granola',['granola'],'Breakfast & Coffee',null],
-['protein bars',['protein bar','protein bars','protein bar pack'],'Snacks',null]
+['protein bars',['protein bar','protein bars','protein bar pack'],'Snacks',null],
+['coffee',['coffee','ground coffee'],'Breakfast & Coffee',null],
+['avocado',['avocado','avocados','hass avocado','hass avocados'],'Produce',null],
+['strawberries',['strawberry','strawberries','fresh strawberries'],'Produce',null],
+['chicken thighs',['chicken thigh','chicken thighs','fresh chicken thighs'],'Meat & Seafood',null]
 ];
 // Verified by shopper for Publix Riverside only. Other stores retain their previous provisional mapping.
 const confirmedPublix={
 'salsa':'3','salsa verde':'3','sour cream':'16','black beans':'5',
 'tortillas':'16','cream cheese':'16','orzo':'5','kimchi':'Produce',
-'tzatziki':'Deli','granola':'2','protein bars':'7'
+'tzatziki':'Deli','granola':'2','protein bars':'2',
+'coffee':'2','garlic powder':'4','tortilla chips':'6','sparkling water':'7',
+'chicken broth':'8','peanut butter':'16','avocado':'Produce',
+'strawberries':'Produce','chicken thighs':'Meat'
 };
 const specialRank={'Produce':0,'Meat':20,'Deli':21,'Rear Left':22};
 let storageAvailable=true;function readSaved(k){try{return localStorage.getItem(k)}catch(e){storageAvailable=false;return null}}function writeSaved(k,v){try{localStorage.setItem(k,v)}catch(e){storageAvailable=false;showStorageWarning()}}function showStorageWarning(){const n=document.getElementById('storageWarning');if(n)n.style.display='block'}
@@ -189,7 +196,7 @@ function aisleLocation(name){let key=norm(name),c=conceptFor(name),def=conceptDe
 function rank(loc){let n=Number(loc);return Number.isFinite(n)?n:(specialRank[loc]??98)}
 function parseLine(raw){let text=raw.trim().replace(/^[-*•\s]+/,'').replace(/^\d+[.)]\s+/,'').trim();if(!text)return null;
  let quantity=null,unit=null;
- let m=text.match(/^([0-9]+(?:\.[0-9]+)?)\s*(lbs?|pounds?|oz|kg|g)\s+(.+)$/i);
+ let m=text.match(/^([0-9]+(?:\.[0-9]+)?)\s*(lbs?|pounds?|oz|kg|g|cans?)\s+(.+)$/i);
  if(m){quantity=Number(m[1]);unit=m[2].toLowerCase();text=m[3]}
  else if((m=text.match(/^(\d+)\s*(?:x\s*)?(.+)$/i))){quantity=Number(m[1]);text=m[2]}
  else if((m=text.match(/^(.+?)\s*\(double\)\s*$/i))){quantity=2;text=m[1]}
